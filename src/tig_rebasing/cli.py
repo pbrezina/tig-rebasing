@@ -4,7 +4,7 @@ import argparse
 from collections.abc import Sequence
 
 from tig_rebasing import __version__
-from tig_rebasing.commands import cancel, select, sequence
+from tig_rebasing.commands import cancel, refs, select, sequence
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -12,7 +12,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tig-rebasing")
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command")
-    handlers = {"sequence": sequence, "select": select, "cancel": cancel}
+    handlers = {"sequence": sequence, "select": select, "cancel": cancel, "refs": refs}
 
     for name, handler in handlers.items():
         handler.add_arguments(commands.add_parser(name, help=handler.__doc__))
