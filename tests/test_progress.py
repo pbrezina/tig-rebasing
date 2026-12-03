@@ -1,7 +1,12 @@
+import os
 import sys
+import tty
+from unittest.mock import patch
+
+import pytest
 
 from tig_rebasing.progress import frame, run_with_progress
-from tig_rebasing.terminal import fit, safe
+from tig_rebasing.terminal import cooked_terminal, fit, safe
 
 
 def test_original_progress_layout_is_preserved() -> None:
@@ -30,3 +35,27 @@ def test_progress_label_cannot_inject_terminal_controls() -> None:
 def test_unicode_clipping_uses_terminal_cells() -> None:
     assert fit("界ab", 3) == "界a"
     assert safe("path\nnext") == "path?next"
+
+
+@pytest.mark.parametrize("raw", [False, True])
+def test_terminal_restoration_distinguishes_shell_from_tig(raw: bool) -> None:
+    master, slave = os.openpty()
+
+    try:
+        if raw:
+            tty.setraw(slave)
+
+        stream = os.fdopen(os.dup(slave), "r+b", buffering=0)
+
+        with (
+            patch("builtins.open", return_value=stream),
+            patch("tig_rebasing.terminal.capability") as capability,
+            cooked_terminal(),
+        ):
+            pass
+
+        names = [call.args[1] for call in capability.call_args_list]
+        assert names[-3:] == (["smcup", "smkx", "civis"] if raw else ["rmcup", "rmkx", "cnorm"])
+    finally:
+        os.close(master)
+        os.close(slave)

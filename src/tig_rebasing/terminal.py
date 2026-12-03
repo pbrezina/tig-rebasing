@@ -82,5 +82,10 @@ def cooked_terminal() -> Generator[BinaryIO, None, None]:
         finally:
             termios.tcsetattr(terminal, termios.TCSADRAIN, original)
 
-            for name in ("smcup", "smkx", "civis"):
+            # Recovery commands also work from a normal shell. Do not leave
+            # that shell in Tig's alternate screen or with a hidden cursor.
+            restoring_tig = not original[3] & termios.ICANON
+            names = ("smcup", "smkx", "civis") if restoring_tig else ("rmcup", "rmkx", "cnorm")
+
+            for name in names:
                 capability(terminal, name)

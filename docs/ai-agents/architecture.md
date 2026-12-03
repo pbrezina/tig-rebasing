@@ -22,8 +22,9 @@ calls `bootstrap`, which discovers its Tig ancestor and writes private scripts.
 A lease protects one bootstrap tigrc in the checkout's Git directory until
 Tig sources it and calls `bootstrap-release`.
 
-Subsequent bindings point directly to that session's private scripts. Selections
-are never stored in the shared bootstrap file. Process start time and boot ID
+Subsequent bindings point directly to that session's private scripts. The mutable
+selection record stays private; the shared file only dispatches bootstrap.
+Process start time and boot ID
 prevent stale selections after PID reuse. Dead sessions are collected later.
 Session discovery intentionally supports Linux only.
 If bootstrap fails, terminate only the owning Tig before it can load stale
