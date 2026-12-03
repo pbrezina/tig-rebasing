@@ -5,6 +5,7 @@ from collections.abc import Sequence
 
 from tig_rebasing import __version__
 from tig_rebasing.commands import (
+    apply,
     cancel,
     edit,
     fixup,
@@ -36,6 +37,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "edit": edit,
         "signoff-add": signoff_add,
         "signoff-remove": signoff_remove,
+        "apply": apply,
     }
 
     for name, handler in handlers.items():
