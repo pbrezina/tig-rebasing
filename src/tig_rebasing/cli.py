@@ -13,6 +13,7 @@ from tig_rebasing.commands import (
     fixup,
     move,
     refs,
+    report,
     reword,
     select,
     sequence,
@@ -42,6 +43,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "apply": apply,
         "bootstrap": bootstrap,
         "bootstrap-release": bootstrap_release,
+        "report": report,
     }
 
     for name, handler in handlers.items():
