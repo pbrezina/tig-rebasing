@@ -5,6 +5,7 @@ from collections.abc import Sequence
 
 from tig_rebasing import __version__
 from tig_rebasing.commands import (
+    abort,
     apply,
     bootstrap,
     bootstrap_release,
@@ -48,6 +49,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "report": report,
         "help": help,
         "continue": resume,
+        "abort": abort,
     }
 
     for name, handler in handlers.items():
