@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from tig_rebasing import __version__
 from tig_rebasing.commands import (
     apply,
+    bootstrap,
     cancel,
     edit,
     fixup,
@@ -38,6 +39,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "signoff-add": signoff_add,
         "signoff-remove": signoff_remove,
         "apply": apply,
+        "bootstrap": bootstrap,
     }
 
     for name, handler in handlers.items():
