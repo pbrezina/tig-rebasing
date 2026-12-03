@@ -4,7 +4,18 @@ import argparse
 from collections.abc import Sequence
 
 from tig_rebasing import __version__
-from tig_rebasing.commands import cancel, edit, fixup, move, refs, reword, select, sequence, squash
+from tig_rebasing.commands import (
+    cancel,
+    edit,
+    fixup,
+    move,
+    refs,
+    reword,
+    select,
+    sequence,
+    signoff_add,
+    squash,
+)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -22,6 +33,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "move": move,
         "reword": reword,
         "edit": edit,
+        "signoff-add": signoff_add,
     }
 
     for name, handler in handlers.items():
