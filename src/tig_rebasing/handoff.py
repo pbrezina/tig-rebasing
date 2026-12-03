@@ -5,6 +5,7 @@ lease protects one Git-directory bootstrap file until Tig has sourced private
 bindings. No background process or terminal proxy is needed.
 """
 
+import contextlib
 import os
 import tempfile
 import time
@@ -37,8 +38,9 @@ def acquire(git_dir: Path, session: Path, *, timeout: float = 5.0) -> None:
 
             if not live_session(owner):
                 # Only remove the lease symlink, never its target.
-                if lock.is_symlink() and Path(os.readlink(lock)) == owner:
-                    lock.unlink(missing_ok=True)
+                with contextlib.suppress(FileNotFoundError):
+                    if lock.is_symlink() and Path(os.readlink(lock)) == owner:
+                        lock.unlink(missing_ok=True)
 
                 continue
 

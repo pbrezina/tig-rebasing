@@ -4,6 +4,7 @@ Linux process start times and the boot ID prevent PID reuse from reviving a
 previous selection. Session data is private and never contains recovery files.
 """
 
+import contextlib
 import json
 import os
 import re
@@ -114,15 +115,16 @@ def session_dir() -> Path:
 def cleanup_sessions(root: Path, *, keep: Path) -> None:
     """Only collect our own dead UI sessions, never Git operation directories."""
     for path in root.iterdir():
-        if (
-            path == keep
-            or not re.fullmatch(r"\d+-\d+-[0-9a-f-]{36}", path.name)
-            or path.is_symlink()
-            or not path.is_dir()
-            or path.stat().st_uid != os.getuid()
-            or not (path / "owner.json").is_file()
-        ):
-            continue
+        with contextlib.suppress(FileNotFoundError):
+            if (
+                path == keep
+                or not re.fullmatch(r"\d+-\d+-[0-9a-f-]{36}", path.name)
+                or path.is_symlink()
+                or not path.is_dir()
+                or path.stat().st_uid != os.getuid()
+                or not (path / "owner.json").is_file()
+            ):
+                continue
 
-        if not live_session(path):
-            shutil.rmtree(path)
+            if not live_session(path):
+                shutil.rmtree(path)

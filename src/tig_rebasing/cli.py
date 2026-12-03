@@ -1,6 +1,8 @@
 """Command-line entry point for Tig's external commands."""
 
 import argparse
+import contextlib
+import os
 import signal
 import sys
 from collections.abc import Sequence
@@ -29,11 +31,18 @@ from tig_rebasing.commands import (
     squash,
 )
 from tig_rebasing.errors import HistoryError
+from tig_rebasing.sessions import owning_tig
 from tig_rebasing.terminal import safe
 
 
 def interrupted(signum: int, frame: FrameType | None) -> None:
     raise KeyboardInterrupt("Interrupted; any active rebase and checkout have been retained.")
+
+
+def stop_failed_bootstrap() -> None:
+    """Never let a failed handoff source a different Tig session's bindings."""
+    with contextlib.suppress(HistoryError, OSError):
+        os.kill(owning_tig().pid, signal.SIGTERM)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -76,9 +85,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             return handlers[args.command].run(args)
         except (HistoryError, OSError, ValueError) as error:
-            print(f"Tig history: {safe(error)}", file=sys.stderr)
+            print(f"Tig history: {safe(error)}", file=sys.stderr, flush=True)
+
+            if args.command == "bootstrap":
+                stop_failed_bootstrap()
+
             return 1
         except KeyboardInterrupt:
+            if args.command == "bootstrap":
+                stop_failed_bootstrap()
+
             return 130
         finally:
             for sig, handler in previous.items():

@@ -1,6 +1,7 @@
 """Typed selection metadata shared by commands and the badge provider."""
 
 import json
+import re
 from pathlib import Path
 from typing import Literal, NotRequired, TypedDict, cast
 
@@ -38,6 +39,11 @@ def pending(session: Path) -> Selection | None:
 
         if value["mode"] not in MODES or not isinstance(value.get("reverse", False), bool):
             raise ValueError("Invalid selection mode or display order")
+
+        if not value["ref"].startswith("refs/heads/") or any(
+            not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", value[key]) for key in ("source", "tip")
+        ):
+            raise ValueError("Invalid branch or object ID")
 
         return cast(Selection, value)
     except (ValueError, TypeError) as error:
