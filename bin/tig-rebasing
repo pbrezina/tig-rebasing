@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Run the adjacent Python package without installing it into site-packages."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from tig_rebasing.cli import main  # noqa: E402
+
+raise SystemExit(main())
