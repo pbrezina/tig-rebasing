@@ -20,6 +20,7 @@ from tig_rebasing.commands import (
     reword,
     select,
     sequence,
+    shell,
     signoff_add,
     signoff_remove,
     squash,
@@ -50,6 +51,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "help": help,
         "continue": resume,
         "abort": abort,
+        "shell": shell,
     }
 
     for name, handler in handlers.items():
