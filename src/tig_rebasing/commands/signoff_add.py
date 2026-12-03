@@ -1,4 +1,4 @@
-"""Add the configured author's Signed-off-by trailer to a selected commit."""
+"""Add the configured user's Signed-off-by trailer to a selected commit."""
 
 import argparse
 import shlex
@@ -41,6 +41,8 @@ def run(args: argparse.Namespace) -> int:
         git(
             "-c",
             "core.hooksPath=/dev/null",
+            "-c",
+            "notes.rewrite.amend=false",
             "commit",
             "--amend",
             "--allow-empty",

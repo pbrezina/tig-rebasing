@@ -45,6 +45,8 @@ def run(args: argparse.Namespace) -> int:
         git(
             "-c",
             "core.hooksPath=/dev/null",
+            "-c",
+            "notes.rewrite.amend=false",
             "commit",
             "--amend",
             "--allow-empty",

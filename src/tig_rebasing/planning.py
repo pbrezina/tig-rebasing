@@ -19,7 +19,7 @@ class RewritePlan:
 
 def amend_command(message: Path) -> str:
     return (
-        "exec git -c core.hooksPath=/dev/null commit --amend "
+        "exec git -c core.hooksPath=/dev/null -c notes.rewrite.amend=false commit --amend "
         "--allow-empty --cleanup=whitespace -F " + shlex.quote(str(message))
     )
 

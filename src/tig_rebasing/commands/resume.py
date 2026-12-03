@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tig_rebasing.git import git, worktree_env
 from tig_rebasing.progress import run_with_progress
+from tig_rebasing.rebase import REBASE_PREFIX
 
 
 def add_arguments(parser: argparse.ArgumentParser) -> None:
@@ -23,7 +24,7 @@ def run(args: argparse.Namespace) -> int:
         stage_all(args.checkout)
 
     status, log = run_with_progress(
-        ["git", "-c", "core.hooksPath=/dev/null", "rebase", "--continue"],
+        [*REBASE_PREFIX, "rebase", "--continue"],
         cwd=args.checkout,
         env={**worktree_env(), "GIT_EDITOR": "true", "LC_ALL": "C"},
     )

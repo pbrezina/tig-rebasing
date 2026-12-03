@@ -32,6 +32,18 @@ class PauseInfo(TypedDict):
 PauseResult = Literal["continue", "aborted", "finished"]
 PauseHandler = Callable[[PauseInfo, str], PauseResult]
 
+REBASE_PREFIX = (
+    "git",
+    "-c",
+    "core.hooksPath=/dev/null",
+    "-c",
+    "rebase.updateRefs=false",
+    "-c",
+    "notes.rewrite.rebase=false",
+    "-c",
+    "notes.rewrite.amend=false",
+)
+
 
 def rewrite(
     session: Path,
@@ -85,17 +97,8 @@ def rewrite(
         LC_ALL="C",
         GIT_REFLOG_ACTION=f"tig: {state['mode']}",
     )
-    prefix = [
-        "git",
-        "-c",
-        "core.hooksPath=/dev/null",
-        "-c",
-        "rebase.updateRefs=false",
-        "-c",
-        "notes.rewrite.rebase=false",
-    ]
     command = [
-        *prefix,
+        *REBASE_PREFIX,
         "rebase",
         "-i",
         "--no-autosquash",
@@ -187,7 +190,7 @@ def rewrite(
             if rebase_directory(owner) is None:
                 break
 
-            command = [*prefix, "rebase", "--continue"]
+            command = [*REBASE_PREFIX, "rebase", "--continue"]
 
         if output("symbolic-ref", "-q", "HEAD", cwd=owner) != state["ref"]:
             raise HistoryError(f"Checkout changed during rebase; inspect {owner}.")
