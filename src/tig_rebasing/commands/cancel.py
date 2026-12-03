@@ -3,6 +3,12 @@
 import argparse
 from pathlib import Path
 
+from tig_rebasing.integration import (
+    restore_action,
+    saved_options,
+    selected_commit,
+    write_bindings,
+)
 from tig_rebasing.sessions import session_dir
 
 
@@ -19,6 +25,10 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
 
 def run(args: argparse.Namespace) -> int:
     session = session_dir()
-    _, message = cancel(session, args.commit)
+    saved_options(session)
+    commit = selected_commit(session, args.commit)
+    restore = "view-main" if args.view == "main" else restore_action(session)
+    _, message = cancel(session, commit)
     (session / "result").write_text(message + "\n")
+    write_bindings(session, commit, restore, args.view)
     return 0

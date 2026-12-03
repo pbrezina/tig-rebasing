@@ -240,7 +240,7 @@ def write_installation_config(prefix: Path) -> None:
         "set reference-format = other",
         "bind generic <F5> refresh",
         "bind main <Esc>f :toggle commit-title-refs",
-        'bind generic <F24> :source "%(repo:git-dir)/tig-rebasing-bootstrap.tigrc"',
+        'bind generic <F13> :source "%(repo:git-dir)/tig-rebasing-bootstrap.tigrc"',
     ]
 
     for view in ("main", "diff"):
@@ -258,13 +258,13 @@ def write_installation_config(prefix: Path) -> None:
                 scripts / f"{name}.tig",
                 [
                     f':exec +{helper} bootstrap {command} "%(commit)" "%(head)" {view}{suffix}',
-                    "<F24>",
+                    "<F13>",
                     f":exec +{helper} bootstrap-release",
                     "<F17>",
                     "<F18>",
                     ":set refresh-mode = manual",
                     "<F19>",
-                    "<F20>",
+                    "<F12>",
                     *(
                         ["<F15>", "<F11>", "<F10>", "<F9>", "<F16>"]
                         if fast
@@ -274,11 +274,11 @@ def write_installation_config(prefix: Path) -> None:
                             "<F15>",
                             ":enter",
                             "<F16>",
-                            "<F22>",
+                            "<F7>",
                             ":screen-redraw",
                         ]
                     ),
-                    "<F21>",
+                    "<F8>",
                     ":echo",
                 ],
             )
@@ -288,13 +288,13 @@ def write_installation_config(prefix: Path) -> None:
         scripts / "help.tig",
         [
             f':exec +{helper} bootstrap help "%(commit)" "%(head)" main',
-            "<F24>",
+            "<F13>",
             f":exec +{helper} bootstrap-release",
             "<F17>",
             ":set refresh-mode = manual",
             "<F19>",
             ":screen-redraw",
-            "<F21>",
+            "<F8>",
             ":echo",
         ],
     )
