@@ -4,12 +4,19 @@ import argparse
 from collections.abc import Sequence
 
 from tig_rebasing import __version__
+from tig_rebasing.commands import sequence
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Parse a helper command; Tig itself is never launched here."""
     parser = argparse.ArgumentParser(prog="tig-rebasing")
     parser.add_argument("--version", action="version", version=__version__)
-    parser.parse_args(argv)
+    commands = parser.add_subparsers(dest="command")
+    sequence.add_arguments(commands.add_parser("sequence", help=sequence.__doc__))
+    args = parser.parse_args(argv)
+
+    if args.command == "sequence":
+        return sequence.run(args)
+
     parser.print_help()
     return 0
