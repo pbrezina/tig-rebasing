@@ -32,6 +32,8 @@ shared bindings. Do not continue a partially completed configuration handoff.
 ## Tig quirks
 
 - Config quoting is not shell quoting.
+- Bind external helper actions directly with `+`; nesting `:exec` inside a
+  binding reparses arguments and loses path quoting.
 - Prompt source/save commands retain quote characters; runtime paths must
   avoid whitespace, quotes, and `#`.
 - Main and diff share a commit environment. Read the saved main-view snapshot

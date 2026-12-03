@@ -15,7 +15,7 @@ make install
 Add to your shell configuration:
 
 ```sh
-alias tig='TIG_LS_REMOTE="python3 $HOME/.config/tig/tig-rebasing/bin/tig-rebasing refs" /usr/bin/tig'
+alias tig='TIG_LS_REMOTE="python3 \"$HOME/.config/tig/tig-rebasing/bin/tig-rebasing\" refs" /usr/bin/tig'
 ```
 
 Add to your active Tig configuration, usually `~/.tigrc`:

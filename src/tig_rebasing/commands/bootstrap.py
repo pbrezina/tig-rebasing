@@ -49,10 +49,10 @@ def run(args: argparse.Namespace) -> int:
         [
             f"bind generic <F17> :save-options {quoted(session / 'options')}",
             f"bind generic <F18> :save-view {quoted(session / 'view')}",
-            f"bind generic <F19> :exec +{helper} {task}",
+            f"bind generic <F19> +{helper} {task}",
             f"bind generic <F12> :source {quoted(session / 'bindings.tigrc')}",
             f"bind generic <F8> :source {quoted(session / 'restore-options.tigrc')}",
-            f"bind generic <F7> :exec +{helper} report",
+            f"bind generic <F7> +{helper} report",
         ]
     )
     acquire(git_dir, session)

@@ -1,9 +1,14 @@
 import importlib.util
+import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+
+from tests.tui import Tig
+from tig_rebasing.git import commit_id, output
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("installer", ROOT / "tools/install.py")
@@ -58,3 +63,31 @@ def test_manifest_cannot_escape_installation(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="Unsafe"):
         installer.uninstall(tmp_path)
+
+
+@pytest.mark.parametrize("name", ["installed", "installation with spaces"])
+def test_installed_helpers_drive_native_tig(repo: Path, tmp_path: Path, name: str) -> None:
+    prefix = tmp_path / name
+    installer.install(prefix)
+    env = {
+        **os.environ,
+        "TIGRC_USER": str(prefix / "tigrc"),
+        "TIG_LS_REMOTE": shlex.join([sys.executable, str(prefix / "bin/tig-rebasing"), "refs"]),
+        "ESCDELAY": "35",
+    }
+    tig = Tig(repo, tmp_path, env=env)
+
+    try:
+        tig.goto(commit_id("topic~1"))
+        tig.child.send("F")
+        assert "[FIXUP]" in tig.snapshot(display=True)
+        tig.goto(commit_id("topic~3"))
+        tig.child.send("\r")
+        tig.snapshot()
+        assert len(output("log", "--format=%s", "topic").splitlines()) == 4
+        tig.quit()
+    finally:
+        tig.close()
+
+    installer.uninstall(prefix)
+    assert not prefix.exists()
