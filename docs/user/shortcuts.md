@@ -1,0 +1,43 @@
+# Shortcuts
+
+Use `tig` for the current branch or `tig topic` for another local branch.
+Bindings work in main and diff views, including split and maximized layouts.
+Layout and focus return after an operation.
+
+```text
+R       Reword commit message
+E       Stop at commit for editing/amending
+F / S   Select fixup / squash source
+          Enter       Apply to target
+M       Select commit to move
+          Enter / B   Place below target
+          U           Place above target
+Esc     Cancel selection
++ / -   Add / remove Signed-off-by
+F5      Refresh
+F1      Brief help
+```
+
+For F/S/M, select source A, press the shortcut, then select target B.
+Fixup keeps B's message. Squash opens the combined message in Git's editor.
+Move follows the displayed order, including `--reverse`.
+
+Yellow `[FIXUP]`, `[SQUASH]`, and `[MOVE]` badges identify the source, not the
+cursor. The cursor color takes precedence on that row. No refs, tags, or notes
+are created for badges. Each Tig process has its own selection.
+
+Press the same operation on the same source to cancel. Selecting another
+operation replaces the selection. Enter works normally when nothing is selected.
+Cancel before using R/E/+/- or Escape-prefixed bindings.
+
+Squash requires an explicit save of a nonempty message. Vim `:q!`, `:cq`,
+or saving only whitespace cancels. `:wq` accepts an unchanged combined message.
+An unchanged reword message does not rewrite history.
+
+J/K or Up/Down changes commits in diff; j/k scrolls the patch. Lowercase s
+still opens status. Alt+f toggles main-view reference display.
+Shift+Enter and Ctrl+Enter have no special handling.
+
+F7–F19 are reserved for internal Tig script actions. Keep custom bindings
+off those keys. The project changes only its documented shortcuts and these
+internal keys, not the rest of your configuration.
