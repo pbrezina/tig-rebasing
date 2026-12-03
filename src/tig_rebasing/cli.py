@@ -14,6 +14,7 @@ from tig_rebasing.commands import (
     select,
     sequence,
     signoff_add,
+    signoff_remove,
     squash,
 )
 
@@ -34,6 +35,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "reword": reword,
         "edit": edit,
         "signoff-add": signoff_add,
+        "signoff-remove": signoff_remove,
     }
 
     for name, handler in handlers.items():
