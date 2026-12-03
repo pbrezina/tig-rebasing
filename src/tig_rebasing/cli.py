@@ -1,7 +1,10 @@
 """Command-line entry point for Tig's external commands."""
 
 import argparse
+import signal
+import sys
 from collections.abc import Sequence
+from types import FrameType
 
 from tig_rebasing import __version__
 from tig_rebasing.commands import (
@@ -25,6 +28,12 @@ from tig_rebasing.commands import (
     signoff_remove,
     squash,
 )
+from tig_rebasing.errors import HistoryError
+from tig_rebasing.terminal import safe
+
+
+def interrupted(signum: int, frame: FrameType | None) -> None:
+    raise KeyboardInterrupt("Interrupted; any active rebase and checkout have been retained.")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -60,7 +69,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command in handlers:
-        return handlers[args.command].run(args)
+        previous = {
+            sig: signal.signal(sig, interrupted) for sig in (signal.SIGHUP, signal.SIGTERM)
+        }
+
+        try:
+            return handlers[args.command].run(args)
+        except (HistoryError, OSError, ValueError) as error:
+            print(f"Tig history: {safe(error)}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            return 130
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
 
     parser.print_help()
     return 0

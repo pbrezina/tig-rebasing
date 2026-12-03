@@ -149,9 +149,11 @@ def rewrite(
             while rebase_directory(owner) is not None:
                 try:
                     if pause_handler is None:
-                        raise EOFError
+                        from tig_rebasing.paused import pause
 
-                    outcome = pause_handler(info, error if status else "")
+                        outcome = pause(info, error if status else "")
+                    else:
+                        outcome = pause_handler(info, error if status else "")
                 except (OSError, EOFError) as cause:
                     raise HistoryError(
                         f"Rebase paused in {owner}; use git rebase --continue or --abort there."
