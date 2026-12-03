@@ -58,6 +58,7 @@ def write_session_scripts(session: Path) -> None:
                     ":set refresh-mode = manual",
                     f':exec +{helper} {command} "%(commit)" "%(head)" {view}',
                     f":source {config_path(session / 'bindings.tigrc')}",
+                    "<F14>",
                     "<F15>",
                     "<F11>",
                     "<F10>",
@@ -80,6 +81,7 @@ def write_session_scripts(session: Path) -> None:
                 ":set refresh-mode = manual",
                 f':exec +{helper} {command} "%(commit)" "%(head)"{suffix}',
                 f":source {config_path(session / 'bindings.tigrc')}",
+                "<F14>",
                 ":view-main",
                 ":refresh",
                 "<F15>",
@@ -191,6 +193,9 @@ def write_bindings(
 
         for view in ("main", "diff"):
             actions = {
+                # Bootstrap runs before refresh suppression. A hidden main view
+                # can still be dirty: manual mode would spin when exposing it.
+                "F14": ":set refresh-mode = auto" if full_diff and view == "diff" else ":echo",
                 "F15": focus if view == "diff" else ":echo",
                 "F11": "refresh" if view == "main" else ":echo",
                 "F10": goto_action if full_diff and view == "main" else ":echo",
@@ -207,7 +212,15 @@ def write_bindings(
             for key, action in actions.items():
                 lines.append(f"bind {view} <{key}> {action}")
     else:
-        lines.extend([f"bind main <F15> {goto_action}", f"bind diff <F16> {restore}"])
+        lines.extend(
+            [
+                "bind main <F14> :echo",
+                "bind diff <F14> "
+                + (":set refresh-mode = auto" if restore == "maximize" else ":echo"),
+                f"bind main <F15> {goto_action}",
+                f"bind diff <F16> {restore}",
+            ]
+        )
 
     write_script(session / "bindings.tigrc", lines)
 
@@ -265,6 +278,7 @@ def write_installation_config(prefix: Path) -> None:
                     ":set refresh-mode = manual",
                     "<F19>",
                     "<F12>",
+                    "<F14>",
                     *(
                         ["<F15>", "<F11>", "<F10>", "<F9>", "<F16>"]
                         if fast

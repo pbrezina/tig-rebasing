@@ -50,10 +50,13 @@ class Tig:
             timeout=15,
             dimensions=dimensions,
         )
+        self.log = (root / f"terminal-{self.child.pid}.log").open("w")
+        self.child.logfile_read = self.log
         self.child.expect("D subject")
 
     def close(self) -> None:
         self.child.close(force=True)
+        self.log.close()
 
     def snapshot(self, *, display: bool = False) -> str:
         self.number += 1

@@ -89,3 +89,21 @@ def test_help_as_first_action_preserves_the_screen(repo: Path, tmp_path: Path) -
         tig.quit()
     finally:
         tig.close()
+
+
+def test_first_selection_in_maximized_diff_does_not_stall(repo: Path, tmp_path: Path) -> None:
+    tig = Tig(repo, tmp_path)
+
+    try:
+        tig.goto(commit_id("topic~1"))
+        tig.child.send("\r")
+        tig.child.expect("diff")
+        tig.child.send("O")
+        before = tig.snapshot()
+        tig.child.send("F")
+        assert before.split("line[")[0] == tig.snapshot().split("line[")[0]
+        tig.child.send("\x1b")
+        assert before.split("line[")[0] == tig.snapshot().split("line[")[0]
+        tig.quit()
+    finally:
+        tig.close()

@@ -52,7 +52,7 @@ def read_key(terminal: BinaryIO) -> str:
         if sequence in help_keys:
             return "help"
 
-        if not select.select([terminal], [], [], 0.05)[0]:
+        if not select.select([terminal], [], [], 0.01)[0]:
             break
 
         sequence += os.read(terminal.fileno(), 1)
