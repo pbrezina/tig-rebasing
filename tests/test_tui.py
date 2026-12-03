@@ -19,3 +19,20 @@ def test_native_tig_selection_and_fixup(repo: Path, tmp_path: Path) -> None:
         tig.quit()
     finally:
         tig.close()
+
+
+def test_help_as_first_action_preserves_the_screen(repo: Path, tmp_path: Path) -> None:
+    tig = Tig(repo, tmp_path)
+
+    try:
+        before = tig.snapshot()
+        tig.child.send("\x1bOP")
+        tig.child.expect("Shortcuts")
+        tig.child.expect("          Enter       Apply to target")
+        tig.child.expect("          Enter / B   Place below target")
+        tig.child.send("q")
+        after = tig.snapshot()
+        assert before.split("line[")[0] == after.split("line[")[0]
+        tig.quit()
+    finally:
+        tig.close()

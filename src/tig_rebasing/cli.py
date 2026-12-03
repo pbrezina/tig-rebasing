@@ -11,6 +11,7 @@ from tig_rebasing.commands import (
     cancel,
     edit,
     fixup,
+    help,
     move,
     refs,
     report,
@@ -44,6 +45,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "bootstrap": bootstrap,
         "bootstrap-release": bootstrap_release,
         "report": report,
+        "help": help,
     }
 
     for name, handler in handlers.items():
