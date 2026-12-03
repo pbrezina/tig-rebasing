@@ -7,6 +7,7 @@ from tig_rebasing import __version__
 from tig_rebasing.commands import (
     apply,
     bootstrap,
+    bootstrap_release,
     cancel,
     edit,
     fixup,
@@ -40,6 +41,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "signoff-remove": signoff_remove,
         "apply": apply,
         "bootstrap": bootstrap,
+        "bootstrap-release": bootstrap_release,
     }
 
     for name, handler in handlers.items():
