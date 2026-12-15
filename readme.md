@@ -25,7 +25,7 @@ Requires Linux, Python 3.11+, Git 2.38+, and Tig 2.6.1+.
 3. Add to your shell configuration:
 
    ```sh
-   alias tig='TIG_LS_REMOTE="python3 \"$HOME/.config/tig/tig-rebasing/bin/tig-rebasing\" refs" /usr/bin/tig'
+   alias tig='ESCDELAY="35" TIG_LS_REMOTE="python3 \"$HOME/.config/tig/tig-rebasing/bin/tig-rebasing\" refs" /usr/bin/tig'
    ```
 
 Restart your shell and Tig, then run `tig` in a Git repository.

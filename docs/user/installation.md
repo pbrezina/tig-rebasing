@@ -25,7 +25,7 @@ clone are never replaced automatically.
 Add to your shell configuration:
 
 ```sh
-alias tig='TIG_LS_REMOTE="python3 \"$HOME/.config/tig/tig-rebasing/bin/tig-rebasing\" refs" /usr/bin/tig'
+alias tig='ESCDELAY="${ESCDELAY-35}" TIG_LS_REMOTE="python3 \"$HOME/.config/tig/tig-rebasing/bin/tig-rebasing\" refs" /usr/bin/tig'
 ```
 
 Add to your active Tig configuration, usually `~/.tigrc`:
@@ -45,8 +45,8 @@ The helper runs Git commands, not Tig. There is no Tig launcher, daemon,
 terminal proxy, or custom status bar. `TIG_LS_REMOTE` supplies display-only
 badges. Tig has no equivalent tigrc option for that environment variable.
 
-For a faster standalone Escape response, optionally set `ESCDELAY=35` in
-your shell environment. An existing value is respected by native Tig.
+The alias defaults `ESCDELAY` to 35 ms for a faster standalone Escape
+response, preserving any existing value. This setting applies only to Tig.
 
 ## Updates
 
