@@ -9,9 +9,7 @@ from tig_rebasing.selection import create_state
 from tig_rebasing.storage import write_json
 
 
-def select(
-    session: Path, mode: Mode, commit: str, head: str, reverse: bool = False
-) -> tuple[str, str]:
+def select(session: Path, mode: Mode, commit: str, head: str, reverse: bool = False) -> tuple[str, str]:
     state = create_state(mode, commit, head, reverse)
 
     if pending(session) == state:

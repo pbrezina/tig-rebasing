@@ -29,9 +29,7 @@ def acquire(git_dir: Path, session: Path, *, timeout: float = 5.0) -> None:
             except FileNotFoundError:
                 continue
             except OSError as error:
-                raise HistoryError(
-                    f"Not overwriting an unexpected bootstrap lock: {lock}"
-                ) from error
+                raise HistoryError(f"Not overwriting an unexpected bootstrap lock: {lock}") from error
 
             if owner == session:
                 return
@@ -45,9 +43,7 @@ def acquire(git_dir: Path, session: Path, *, timeout: float = 5.0) -> None:
                 continue
 
             if time.monotonic() >= deadline:
-                raise HistoryError(
-                    "Another Tig session is initializing; try the shortcut again."
-                ) from None
+                raise HistoryError("Another Tig session is initializing; try the shortcut again.") from None
 
             time.sleep(0.02)
 

@@ -90,9 +90,7 @@ def show_help(terminal: BinaryIO, *, paused: bool = False) -> None:
         pass
 
 
-def render_pause(
-    terminal: BinaryIO, info: PauseInfo, files: list[str], editing: bool, error: str = ""
-) -> None:
+def render_pause(terminal: BinaryIO, info: PauseInfo, files: list[str], editing: bool, error: str = "") -> None:
     size = os.get_terminal_size(terminal.fileno())
     width = max(12, size.columns - 4)
     title = "REBASE PAUSED — edit commit" if editing else "REBASE PAUSED — resolve conflicts"
@@ -117,9 +115,7 @@ def render_pause(
     lines.extend((safe(file), "31") for file in files[:available])
 
     if len(files) > available:
-        lines.append(
-            (f"... {len(files) - available} more; use the resolution shell's git status", "31")
-        )
+        lines.append((f"... {len(files) - available} more; use the resolution shell's git status", "31"))
 
     lines.extend(
         [

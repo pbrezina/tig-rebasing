@@ -12,9 +12,7 @@ from tig_rebasing.git import worktree_env
 from tig_rebasing.terminal import capability, cooked_terminal, safe, sane
 
 
-def resolution_shell(
-    terminal: BinaryIO, checkout: Path, env: Mapping[str, str] | None = None
-) -> None:
+def resolution_shell(terminal: BinaryIO, checkout: Path, env: Mapping[str, str] | None = None) -> None:
     env = worktree_env(env)
     sane(terminal)
     capability(terminal, "cnorm")

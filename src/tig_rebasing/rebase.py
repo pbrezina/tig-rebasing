@@ -57,10 +57,7 @@ def rewrite(
     owner = owner if owner is not None else operation_worktree(state)
     check_worktree(owner)
 
-    if (
-        output("symbolic-ref", "-q", "HEAD", cwd=owner) != state["ref"]
-        or commit_id(state["ref"]) != state["tip"]
-    ):
+    if output("symbolic-ref", "-q", "HEAD", cwd=owner) != state["ref"] or commit_id(state["ref"]) != state["tip"]:
         raise HistoryError("The branch changed before rebase; select again.")
 
     git_dir = Path(output("rev-parse", "--absolute-git-dir", cwd=owner))
@@ -70,10 +67,7 @@ def rewrite(
 
     if message.exists():
         (operation / "message").write_bytes(message.read_bytes())
-        lines = [
-            amend_command(operation / "message") if line == amend_command(message) else line
-            for line in lines
-        ]
+        lines = [amend_command(operation / "message") if line == amend_command(message) else line for line in lines]
 
     (operation / "todo").write_text("\n".join(lines) + "\n")
     record: dict[str, object] = {
@@ -121,11 +115,7 @@ def rewrite(
 
     try:
         while True:
-            label = (
-                "Rebase in progress: updating commit message"
-                if state["mode"] == "reword"
-                else "Rebase in progress"
-            )
+            label = "Rebase in progress: updating commit message" if state["mode"] == "reword" else "Rebase in progress"
             status, part = run_with_progress(command, cwd=owner, env=env, label=label)
             log.extend(part)
             (session / "rebase.log").write_bytes(log)
@@ -134,9 +124,7 @@ def rewrite(
 
             if directory is None:
                 if status:
-                    raise HistoryError(
-                        f"Rebase failed; inspect {owner}.\n" + part.decode(errors="replace")
-                    )
+                    raise HistoryError(f"Rebase failed; inspect {owner}.\n" + part.decode(errors="replace"))
 
                 break
 
@@ -171,17 +159,12 @@ def rewrite(
                     if commit_id(state["ref"]) == state["tip"]:
                         record["status"] = "finished"
                         save_record()
-                        raise Cancelled(
-                            "Rebase finished outside the controls; branch tip unchanged"
-                        )
+                        raise Cancelled("Rebase finished outside the controls; branch tip unchanged")
 
                     break
 
                 if conflicting_files(owner):
-                    error = (
-                        "Unmerged files remain. Resolve and stage them, "
-                        "or use Add-all after editing."
-                    )
+                    error = "Unmerged files remain. Resolve and stage them, or use Add-all after editing."
                     status = 1
                     continue
 

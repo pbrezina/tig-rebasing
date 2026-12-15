@@ -35,8 +35,7 @@ def start_conflict(
     if squash:
         editor = root / "editor.py"
         editor.write_text(
-            "from pathlib import Path\nimport sys\n"
-            "Path(sys.argv[1]).write_text('Recovered squash message\\n')\n"
+            "from pathlib import Path\nimport sys\nPath(sys.argv[1]).write_text('Recovered squash message\\n')\n"
         )
         import shlex
         import sys
@@ -118,9 +117,7 @@ def test_conflicts_repeat_until_all_are_resolved(repo: Path, tmp_path: Path) -> 
 
 
 @pytest.mark.parametrize("existing_worktree", [False, True])
-def test_other_branch_worktree_is_retained(
-    repo: Path, tmp_path: Path, existing_worktree: bool
-) -> None:
+def test_other_branch_worktree_is_retained(repo: Path, tmp_path: Path, existing_worktree: bool) -> None:
     existing = tmp_path / "existing-worktree" if existing_worktree else None
     tig, owner, record = start_conflict(repo, tmp_path, other_branch=True, existing=existing)
 
@@ -137,9 +134,7 @@ def test_other_branch_worktree_is_retained(
         abort(tig)
         assert owner.is_dir()
         assert output("symbolic-ref", "--short", "HEAD", cwd=owner) == "topic"
-        assert output("symbolic-ref", "--short", "HEAD") == (
-            "untouched" if existing is not None else "current"
-        )
+        assert output("symbolic-ref", "--short", "HEAD") == ("untouched" if existing is not None else "current")
         assert output("worktree", "list", "--porcelain").count("worktree ") == 2
         tig.quit()
     finally:
@@ -147,9 +142,7 @@ def test_other_branch_worktree_is_retained(
 
 
 @pytest.mark.parametrize("squash", [False, True])
-def test_closing_tig_retains_resolution_and_planned_message(
-    repo: Path, tmp_path: Path, squash: bool
-) -> None:
+def test_closing_tig_retains_resolution_and_planned_message(repo: Path, tmp_path: Path, squash: bool) -> None:
     tig, owner, record = start_conflict(repo, tmp_path, other_branch=True, squash=squash)
     (owner / "B").write_text("human work must survive\n")
     tig.close()

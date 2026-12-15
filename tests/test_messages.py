@@ -18,9 +18,7 @@ def test_unsaved_or_empty_message_cancels(repo: Path, tmp_path: Path, saved: boo
 
     with (
         open("/dev/null", "r+b") as terminal,
-        patch(
-            "tig_rebasing.messages.cooked_terminal", return_value=contextlib.nullcontext(terminal)
-        ),
+        patch("tig_rebasing.messages.cooked_terminal", return_value=contextlib.nullcontext(terminal)),
         patch("tig_rebasing.messages.subprocess.call", side_effect=editor),
         pytest.raises(Cancelled),
     ):

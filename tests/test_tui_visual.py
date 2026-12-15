@@ -13,9 +13,7 @@ from tig_rebasing.git import commit_id, output
 
 @pytest.mark.parametrize("mode,key", [("FIXUP", "F"), ("SQUASH", "S"), ("MOVE", "M")])
 @pytest.mark.parametrize("layout", ["main", "split", "vertical", "maximized", "split-main"])
-def test_badges_cancel_and_layout(
-    repo: Path, tmp_path: Path, mode: str, key: str, layout: str
-) -> None:
+def test_badges_cancel_and_layout(repo: Path, tmp_path: Path, mode: str, key: str, layout: str) -> None:
     tig = Tig(repo, tmp_path, dimensions=(36, 200 if layout == "vertical" else 120))
 
     try:
@@ -57,9 +55,7 @@ def test_badges_cancel_and_layout(
         (True, "U", ["R", "A", "B", "C", "D"]),
     ],
 )
-def test_move_keys(
-    repo: Path, tmp_path: Path, reverse: bool, key: str, expected: list[str]
-) -> None:
+def test_move_keys(repo: Path, tmp_path: Path, reverse: bool, key: str, expected: list[str]) -> None:
     tig = Tig(repo, tmp_path, args=["--reverse", "topic"] if reverse else None)
 
     try:
@@ -69,9 +65,7 @@ def test_move_keys(
         tig.goto(commit_id("topic~3"))
         tig.child.send(key)
         tig.snapshot()
-        assert output("log", "--reverse", "--format=%s").splitlines() == [
-            name + " subject" for name in expected
-        ]
+        assert output("log", "--reverse", "--format=%s").splitlines() == [name + " subject" for name in expected]
         tig.quit()
     finally:
         tig.close()
@@ -137,9 +131,7 @@ def test_apply_in_vertical_split(repo: Path, tmp_path: Path, focus: str) -> None
         ("\x1bggcGEdited with Vim\x1b:wq\r", True),
     ],
 )
-def test_real_vim_squash_cancellation(
-    repo: Path, tmp_path: Path, keys: str, accepted: bool
-) -> None:
+def test_real_vim_squash_cancellation(repo: Path, tmp_path: Path, keys: str, accepted: bool) -> None:
     env = environment(tmp_path)
     env["GIT_EDITOR"] = "vim -Nu NONE -n"
     tip = commit_id("topic")

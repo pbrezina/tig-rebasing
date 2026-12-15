@@ -19,9 +19,7 @@ def test_original_progress_layout_is_preserved() -> None:
 
 
 def test_output_and_exit_status_are_retained() -> None:
-    status, log = run_with_progress(
-        [sys.executable, "-c", "import sys; print('Rebasing (2/3)'); sys.exit(7)"]
-    )
+    status, log = run_with_progress([sys.executable, "-c", "import sys; print('Rebasing (2/3)'); sys.exit(7)"])
     assert status == 7
     assert log == b"Rebasing (2/3)\n"
 

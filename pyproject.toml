@@ -22,7 +22,7 @@ tig-rebasing = "tig_rebasing.cli:main"
 where = ["src"]
 
 [tool.ruff]
-line-length = 99
+line-length = 120
 target-version = "py311"
 
 [tool.ruff.lint]

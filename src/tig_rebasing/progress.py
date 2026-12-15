@@ -29,9 +29,7 @@ def frame(
         line = fit(line, columns - 2)
         row = max(1, (rows - 1) // 2 + offset)
         column = max(1, (columns - len(line)) // 2)
-        result += (
-            f"\x1b7\x1b(B\x1b[{row};1H\x1b[0m\x1b[2K\x1b[{column}G\x1b[1;36m{line}\x1b[0m\x1b8"
-        )
+        result += f"\x1b7\x1b(B\x1b[{row};1H\x1b[0m\x1b[2K\x1b[{column}G\x1b[1;36m{line}\x1b[0m\x1b8"
 
     return result.encode()
 
@@ -60,9 +58,7 @@ def run_with_progress(
             terminal.write(b"\x1b[H\x1b[2J")
 
         with (
-            subprocess.Popen(
-                argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
-            ) as process,
+            subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as process,
             selectors.DefaultSelector() as selector,
         ):
             assert process.stdout is not None

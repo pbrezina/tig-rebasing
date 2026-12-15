@@ -7,9 +7,7 @@ from tig_rebasing.commands.select import select
 from tig_rebasing.git import commit_id, output
 
 
-def test_badges_do_not_create_refs(
-    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd
-) -> None:
+def test_badges_do_not_create_refs(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd) -> None:
     session = tmp_path / "session"
     session.mkdir()
     monkeypatch.setenv("TIG_REBASING_SESSION", str(session))

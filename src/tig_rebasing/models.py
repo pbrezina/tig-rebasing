@@ -32,9 +32,7 @@ def pending(session: Path) -> Selection | None:
         value = json.loads(path.read_text())
         required = ("repository", "ref", "tip", "source", "mode")
 
-        if not isinstance(value, dict) or any(
-            not isinstance(value.get(key), str) for key in required
-        ):
+        if not isinstance(value, dict) or any(not isinstance(value.get(key), str) for key in required):
             raise ValueError("Invalid selection fields")
 
         if value["mode"] not in MODES or not isinstance(value.get("reverse", False), bool):

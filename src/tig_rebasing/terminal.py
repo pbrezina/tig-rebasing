@@ -9,9 +9,7 @@ from typing import BinaryIO
 
 
 def safe(text: object) -> str:
-    return "".join(
-        char if not unicodedata.category(char).startswith("C") else "?" for char in str(text)
-    )
+    return "".join(char if not unicodedata.category(char).startswith("C") else "?" for char in str(text))
 
 
 def fit(text: str, width: int) -> str:
@@ -22,13 +20,7 @@ def fit(text: str, width: int) -> str:
         if unicodedata.category(char).startswith("C"):
             continue
 
-        size = (
-            0
-            if unicodedata.combining(char)
-            else 2
-            if unicodedata.east_asian_width(char) in ("W", "F")
-            else 1
-        )
+        size = 0 if unicodedata.combining(char) else 2 if unicodedata.east_asian_width(char) in ("W", "F") else 1
 
         if cells + size > max(0, width):
             break
@@ -53,14 +45,7 @@ def sane(terminal: BinaryIO) -> None:
     attrs[0] = termios.BRKINT | termios.ICRNL | termios.IXON
     attrs[1] = termios.OPOST | termios.ONLCR
     attrs[2] = (attrs[2] & ~(termios.CSIZE | termios.PARENB)) | termios.CS8 | termios.CREAD
-    attrs[3] = (
-        termios.ISIG
-        | termios.ICANON
-        | termios.ECHO
-        | termios.ECHOE
-        | termios.ECHOK
-        | termios.IEXTEN
-    )
+    attrs[3] = termios.ISIG | termios.ICANON | termios.ECHO | termios.ECHOE | termios.ECHOK | termios.IEXTEN
     attrs[6][termios.VMIN] = 1
     attrs[6][termios.VTIME] = 0
     termios.tcsetattr(terminal, termios.TCSADRAIN, attrs)

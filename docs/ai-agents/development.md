@@ -14,7 +14,7 @@ repositories and launch native Tig, never the user's wrapper or installation.
 `TIG_REBASING_TEST_TIG` selects a different native test binary.
 
 Type-hint runtime and installer code. Use ty, not another type checker.
-Use Ruff for linting and formatting; line length is 99.
+Use Ruff for linting and formatting; line length is 120.
 
 Keep commits small and focused. Add shared code in separate commits when useful;
 implement each command in its own module and commit with tests. Use imperative

@@ -97,14 +97,8 @@ def install(prefix: Path) -> None:
         shutil.copy2(ROOT / "bin/tig-rebasing", staging / "bin/tig-rebasing")
         (staging / "bin/tig-rebasing").chmod(0o755)
         shutil.copy2(ROOT / "readme.md", staging / "readme.md")
-        write_installation_config(
-            staging, target=prefix, helper=["python3", str(prefix / "bin/tig-rebasing")]
-        )
-        files = {
-            str(path.relative_to(staging)): digest(path)
-            for path in staging.rglob("*")
-            if path.is_file()
-        }
+        write_installation_config(staging, target=prefix, helper=["python3", str(prefix / "bin/tig-rebasing")])
+        files = {str(path.relative_to(staging)): digest(path) for path in staging.rglob("*") if path.is_file()}
 
         # Check every collision before changing a single installed file.
         for relative in files:

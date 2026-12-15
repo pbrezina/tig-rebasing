@@ -37,9 +37,7 @@ def check_worktree(path: Path) -> None:
         if git_path(path, name).exists():
             raise HistoryError("Finish or abort the worktree's existing Git operation first.")
 
-    if output(
-        "status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none", cwd=path
-    ):
+    if output("status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none", cwd=path):
         raise HistoryError("The branch's worktree must be clean (including untracked files).")
 
 
@@ -64,8 +62,7 @@ def branch_worktree(ref: str) -> Path | None:
 
             if file.is_file() and file.read_text().strip() == ref:
                 raise HistoryError(
-                    f"The branch is already being rebased in {path}; "
-                    "use git rebase --continue or --abort there."
+                    f"The branch is already being rebased in {path}; use git rebase --continue or --abort there."
                 )
 
     return owner

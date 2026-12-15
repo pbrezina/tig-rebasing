@@ -14,9 +14,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
-    result = subprocess.run(
-        ["git", "show-ref", "--head", "--dereference"], stdout=subprocess.PIPE, check=False
-    )
+    result = subprocess.run(["git", "show-ref", "--head", "--dereference"], stdout=subprocess.PIPE, check=False)
     sys.stdout.buffer.write(result.stdout)
 
     if result.returncode not in (0, 1):

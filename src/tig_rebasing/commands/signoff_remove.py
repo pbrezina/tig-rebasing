@@ -39,9 +39,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
 def run(args: argparse.Namespace) -> int:
     if args.amend:
         message = output("log", "-1", "--format=%B")
-        message = "\n".join(
-            line for line in message.splitlines() if not line.startswith("Signed-off-by:")
-        )
+        message = "\n".join(line for line in message.splitlines() if not line.startswith("Signed-off-by:"))
         git(
             "-c",
             "core.hooksPath=/dev/null",

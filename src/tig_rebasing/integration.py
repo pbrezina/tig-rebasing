@@ -155,9 +155,7 @@ def restore_action(session: Path) -> str:
     return "view-next" if name == "main" else ":echo"
 
 
-def write_bindings(
-    session: Path, goto: str = "", restore: str = "view-main", fast_view: str | None = None
-) -> None:
+def write_bindings(session: Path, goto: str = "", restore: str = "view-main", fast_view: str | None = None) -> None:
     state = pending(session)
     lines = []
 
@@ -171,9 +169,7 @@ def write_bindings(
 
         for key, direction in (("B", "below"), ("U", "above")):
             action = (
-                f":script {quoted(session / f'apply-{direction}.tig')}"
-                if state and state["mode"] == "move"
-                else "none"
+                f":script {quoted(session / f'apply-{direction}.tig')}" if state and state["mode"] == "move" else "none"
             )
             lines.append(f"bind {view} {key} {action}")
 
@@ -216,8 +212,7 @@ def write_bindings(
         lines.extend(
             [
                 "bind main <F14> :echo",
-                "bind diff <F14> "
-                + (":set refresh-mode = auto" if restore == "maximize" else ":echo"),
+                "bind diff <F14> " + (":set refresh-mode = auto" if restore == "maximize" else ":echo"),
                 f"bind main <F15> {goto_action}",
                 f"bind diff <F16> {restore}",
             ]
@@ -233,9 +228,7 @@ def show_notice(notice: Path) -> None:
     try:
         with cooked_terminal() as terminal:
             text = "\n".join(safe(line) for line in notice.read_text().splitlines())
-            terminal.write(
-                ("\nTig history: " + text + "\n\nPress Enter to return to Tig.").encode()
-            )
+            terminal.write(("\nTig history: " + text + "\n\nPress Enter to return to Tig.").encode())
             terminal.readline()
     except OSError:
         pass
@@ -243,9 +236,7 @@ def show_notice(notice: Path) -> None:
     notice.unlink(missing_ok=True)
 
 
-def write_installation_config(
-    prefix: Path, *, target: Path | None = None, helper: Sequence[str] | None = None
-) -> None:
+def write_installation_config(prefix: Path, *, target: Path | None = None, helper: Sequence[str] | None = None) -> None:
     """Write permanent entry bindings; sessions only replace their own keys."""
     scripts = prefix / "scripts"
     scripts.mkdir(parents=True, exist_ok=True)

@@ -78,9 +78,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command in handlers:
-        previous = {
-            sig: signal.signal(sig, interrupted) for sig in (signal.SIGHUP, signal.SIGTERM)
-        }
+        previous = {sig: signal.signal(sig, interrupted) for sig in (signal.SIGHUP, signal.SIGTERM)}
 
         try:
             return handlers[args.command].run(args)

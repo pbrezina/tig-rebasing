@@ -24,9 +24,7 @@ def create_state(mode: Mode, commit: str, head: str, reverse: bool = False) -> S
     }
 
 
-def selected_target(
-    session: Path, commit: str, head: str, reverse: bool | None = None
-) -> tuple[Selection, str]:
+def selected_target(session: Path, commit: str, head: str, reverse: bool | None = None) -> tuple[Selection, str]:
     state = pending(session)
 
     if state is None:

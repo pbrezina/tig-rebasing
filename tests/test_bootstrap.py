@@ -5,9 +5,7 @@ import pytest
 from tig_rebasing.cli import main
 
 
-def test_bootstrap_prepares_private_scripts(
-    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_bootstrap_prepares_private_scripts(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     session = tmp_path / "session"
     session.mkdir()
     monkeypatch.setenv("TIG_REBASING_SESSION", str(session))

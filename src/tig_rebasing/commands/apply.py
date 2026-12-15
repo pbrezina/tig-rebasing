@@ -38,7 +38,5 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
 def run(args: argparse.Namespace) -> int:
     return run_action(
         args,
-        lambda session, commit, head, reverse: apply(
-            session, commit, head, args.direction, reverse
-        ),
+        lambda session, commit, head, reverse: apply(session, commit, head, args.direction, reverse),
     )

@@ -12,9 +12,7 @@ from tig_rebasing.selection import create_state
 from tig_rebasing.worktrees import branch_worktree
 
 
-def apply(
-    session: Path, state: Selection, target: str, direction: Direction = "below"
-) -> tuple[str, str]:
+def apply(session: Path, state: Selection, target: str, direction: Direction = "below") -> tuple[str, str]:
     owner = branch_worktree(state["ref"])
     todo = plan(state, target, direction=direction)
     _, selected = rewrite(session, state, todo, owner=owner)
