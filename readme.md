@@ -5,8 +5,9 @@
 > Not every line of code receives thorough human review. Use with caution:
 > this tool rewrites Git history.
 
-**Interactive rebasing in native Tig.** Move, fixup, squash, reword, edit,
-and add/remove sign-offs by selecting commits—without hand-editing a rebase todo.
+**Interactive rebasing directly from within [Tig](https://github.com/jonas/tig).**
+Move, fixup, squash, reword, edit, and add/remove sign-offs by selecting
+commits—without hand-editing a rebase todo.
 
 ![Fixup, move, reword, add a sign-off, and resolve move conflicts in Tig](docs/assets/demo.gif)
 
