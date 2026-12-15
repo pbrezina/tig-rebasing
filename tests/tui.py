@@ -8,20 +8,24 @@ from pathlib import Path
 
 import pexpect
 
-from tig_rebasing.integration import write_installation_config
-
 ROOT = Path(__file__).resolve().parents[1]
 HELPER = ROOT / "bin/tig-rebasing"
 TIG = os.environ.get("TIG_REBASING_TEST_TIG", "/usr/bin/tig")
 
 
 def environment(root: Path) -> dict[str, str]:
-    config = root / "configuration"
-    write_installation_config(config)
+    home = root / "home"
+    config = home / ".config/tig/tig-rebasing"
+    config.parent.mkdir(parents=True, exist_ok=True)
+
+    if not config.is_symlink():
+        config.symlink_to(ROOT, target_is_directory=True)
+
     env = os.environ.copy()
     env.pop("TIG_REBASING_SESSION", None)
     env.pop("TIG_SCRIPT", None)
     env.update(
+        HOME=str(home),
         TIGRC_USER=str(config / "tigrc"),
         TIG_LS_REMOTE=shlex.join([sys.executable, str(HELPER), "refs"]),
         TERM="xterm-256color",

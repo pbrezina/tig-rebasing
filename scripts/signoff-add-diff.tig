@@ -1,0 +1,18 @@
+:exec +sh -c 'exec python3 "$HOME/.config/tig/tig-rebasing/bin/tig-rebasing" "$@"' tig-rebasing bootstrap signoff-add "%(commit)" "%(head)" diff
+<F13>
+:exec +sh -c 'exec python3 "$HOME/.config/tig/tig-rebasing/bin/tig-rebasing" "$@"' tig-rebasing bootstrap-release
+<F17>
+<F18>
+:set refresh-mode = manual
+<F19>
+<F12>
+<F14>
+:view-main
+:refresh
+<F15>
+:enter
+<F16>
+<F7>
+:screen-redraw
+<F8>
+:echo

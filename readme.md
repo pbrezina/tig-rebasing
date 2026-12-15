@@ -8,9 +8,17 @@ No launcher, PTY wrapper, or Python runtime dependencies.
 
 Requires Linux, Python 3.11+, Git 2.38+, and Tig 2.6.1+.
 
+From a clone you intend to keep:
+
 ```sh
 make install
 ```
+
+This creates `~/.config/tig/tig-rebasing` as a symlink to the clone. It does
+not copy code or generate permanent configuration. Keep the clone in place;
+local edits and branch switches affect the live installation.
+If that path already contains an older copied installation, see
+[migration instructions](docs/user/installation.md#migrating-a-copied-installation).
 
 Add to your shell configuration:
 
@@ -27,6 +35,9 @@ source ~/.config/tig/tig-rebasing/tigrc
 Restart your shell and Tig. Use `tig` or `tig topic`.
 If `~/.config/tig/config` exists, Tig normally reads it instead of `~/.tigrc`.
 Use the native binary's path if it is not `/usr/bin/tig`.
+
+To update, finish paused rebases and close Tig, then run `git pull` in the
+clone. There is no build or reinstall step.
 
 ## Shortcuts
 
@@ -81,8 +92,9 @@ Each CLI command has its own Python module.
 make uninstall
 ```
 
-Remove the alias and source line manually. Uninstall preserves unowned files,
-worktrees, and recovery data. Finish paused rebases before uninstalling.
+Run this from the linked clone after finishing paused rebases and closing Tig.
+Uninstall removes only the symlink, not the clone, worktrees, or recovery data.
+Remove the alias and source line manually.
 
 ## License
 

@@ -2,7 +2,6 @@
 
 import os
 import re
-from collections.abc import Sequence
 from pathlib import Path
 
 from tig_rebasing.errors import HistoryError
@@ -234,78 +233,3 @@ def show_notice(notice: Path) -> None:
         pass
 
     notice.unlink(missing_ok=True)
-
-
-def write_installation_config(prefix: Path, *, target: Path | None = None, helper: Sequence[str] | None = None) -> None:
-    """Write permanent entry bindings; sessions only replace their own keys."""
-    scripts = prefix / "scripts"
-    scripts.mkdir(parents=True, exist_ok=True)
-    helper_text = helper_command() if helper is None else " ".join(quoted(arg) for arg in helper)
-    references = (target if target is not None else prefix) / "scripts"
-    lines = [
-        "# Source this file from the normal user tigrc.",
-        "color main-other yellow default bold",
-        "set reference-format = other",
-        "bind generic <F5> refresh",
-        "bind main <Esc>f :toggle commit-title-refs",
-        'bind generic <F13> :source "%(repo:git-dir)/tig-rebasing-bootstrap.tigrc"',
-    ]
-
-    for view in ("main", "diff"):
-        for key, command, mode in (
-            ("F", "select", "fixup"),
-            ("S", "select", "squash"),
-            ("M", "select", "move"),
-            *((key, command, "") for key, command in SINGLE_COMMANDS),
-        ):
-            name = f"{mode or command}-{view}"
-            lines.append(f"bind {view} {key} :script {quoted(references / f'{name}.tig')}")
-            fast = command == "select"
-            suffix = f" --mode {mode}" if mode else ""
-            bootstrap = f'bootstrap {command} "%(commit)" "%(head)" {view}{suffix}'
-            write_script(
-                scripts / f"{name}.tig",
-                [
-                    f":exec +{helper_text} {bootstrap}",
-                    "<F13>",
-                    f":exec +{helper_text} bootstrap-release",
-                    "<F17>",
-                    "<F18>",
-                    ":set refresh-mode = manual",
-                    "<F19>",
-                    "<F12>",
-                    "<F14>",
-                    *(
-                        ["<F15>", "<F11>", "<F10>", "<F9>", "<F16>"]
-                        if fast
-                        else [
-                            ":view-main",
-                            ":refresh",
-                            "<F15>",
-                            ":enter",
-                            "<F16>",
-                            "<F7>",
-                            ":screen-redraw",
-                        ]
-                    ),
-                    "<F8>",
-                    ":echo",
-                ],
-            )
-
-    lines.append(f"bind generic <F1> :script {quoted(references / 'help.tig')}")
-    write_script(
-        scripts / "help.tig",
-        [
-            f':exec +{helper_text} bootstrap help "%(commit)" "%(head)" main',
-            "<F13>",
-            f":exec +{helper_text} bootstrap-release",
-            "<F17>",
-            ":set refresh-mode = manual",
-            "<F19>",
-            ":screen-redraw",
-            "<F8>",
-            ":echo",
-        ],
-    )
-    write_script(prefix / "tigrc", lines)

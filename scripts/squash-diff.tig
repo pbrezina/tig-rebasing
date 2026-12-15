@@ -1,0 +1,16 @@
+:exec +sh -c 'exec python3 "$HOME/.config/tig/tig-rebasing/bin/tig-rebasing" "$@"' tig-rebasing bootstrap select "%(commit)" "%(head)" diff --mode squash
+<F13>
+:exec +sh -c 'exec python3 "$HOME/.config/tig/tig-rebasing/bin/tig-rebasing" "$@"' tig-rebasing bootstrap-release
+<F17>
+<F18>
+:set refresh-mode = manual
+<F19>
+<F12>
+<F14>
+<F15>
+<F11>
+<F10>
+<F9>
+<F16>
+<F8>
+:echo

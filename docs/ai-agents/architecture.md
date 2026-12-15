@@ -10,10 +10,23 @@ interfaces. No launcher, daemon, PTY proxy, or persistent footer.
 - `worktrees.py`: clean-checkout validation and retained worktree routing.
 - `rebase.py`: persistent operation metadata and native rebase loop.
 - `sessions.py`: owning Tig ancestor, start time, boot ID, private runtime state.
-- `integration.py`: Tig scripts, bindings, snapshots, and layout restoration.
+- `tigrc`, `scripts/`: checked-in permanent bindings and bootstrap scripts.
+- `integration.py`: session scripts, bindings, snapshots, and layout restoration.
 - `handoff.py`: short filesystem lease for the first configuration load.
 - `terminal.py`, `progress.py`, `dialogs.py`, `paused.py`: temporary terminal UI.
-- `tools/install.py`: manifest-based installation and removal.
+- `tools/install.py`: safely create/remove the fixed checkout symlink.
+
+## Checkout-backed installation
+
+`~/.config/tig/tig-rebasing` points to a persistent source clone. There is no
+copied installation, manifest, or permanent configuration generator. Updates
+to code and bindings come directly from that clone. Uninstall only unlinks
+the expected symlink; existing directories and unrelated links are refused.
+
+Permanent scripts use a constant `sh -c` command only to expand `$HOME` and
+exec the Python helper. Git arguments are separate positional arguments
+forwarded with `"$@"`, never interpolated into shell code. This does not
+launch or wrap Tig.
 
 ## Native configuration handoff
 
@@ -33,6 +46,8 @@ shared bindings. Do not continue a partially completed configuration handoff.
 ## Tig quirks
 
 - Config quoting is not shell quoting.
+- `:script` expands `~`; arguments to external commands do not. Keep the
+  permanent helper invocation's shell code constant and its data separate.
 - Bind external helper actions directly with `+`; nesting `:exec` inside a
   binding reparses arguments and loses path quoting.
 - Prompt source/save commands retain quote characters; runtime paths must
@@ -41,7 +56,7 @@ shared bindings. Do not continue a partially completed configuration handoff.
   before changing the selected commit.
 - A dirty hidden main view can stall scripted switching in manual refresh mode.
   Allow refresh briefly before exposing it, then restore the saved mode.
-- End generated scripts with a prompt command, not only a synthetic key.
+- End Tig scripts with a prompt command, not only a synthetic key.
 - F7–F19 are internal script keys. Do not add a persistent status bar.
 
 Progress rendering uses the original screen geometry and ANSI styling.

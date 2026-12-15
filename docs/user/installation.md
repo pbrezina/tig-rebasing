@@ -4,11 +4,23 @@ Requires Linux with `/proc`, Python 3.11+, Git 2.38+, Tig 2.6.1+, and a
 controlling terminal. No Python runtime dependencies. Git must support the
 interactive rebase options used by the helper.
 
-From the checkout:
+From a clone you intend to keep:
 
 ```sh
 make install
 ```
+
+This creates the fixed symlink:
+
+```text
+~/.config/tig/tig-rebasing -> /absolute/path/to/the/clone
+```
+
+The clone already contains `tigrc`, the permanent Tig scripts in `scripts/`,
+and the Python helper. Installation does not copy files, generate permanent
+configuration, or install Python packages. Repeating `make install` for the
+same clone is harmless. Existing files, directories, or links to another
+clone are never replaced automatically.
 
 Add to your shell configuration:
 
@@ -36,28 +48,70 @@ badges. Tig has no equivalent tigrc option for that environment variable.
 For a faster standalone Escape response, optionally set `ESCDELAY=35` in
 your shell environment. An existing value is respected by native Tig.
 
-## Updates and removal
+## Updates
 
-Close running Tig sessions before updating or uninstalling:
+Keep the clone in place: the symlink is the live installation. Local edits
+and branch switches immediately affect the application and its permanent
+bindings.
+
+Finish or explicitly abort paused rebases and close running Tig sessions
+before updating, switching branches, moving, or removing the clone:
 
 ```sh
-make install
+git pull
+```
+
+There is no build, configuration generation, or reinstall step after updates.
+Restart Tig to load updated bindings.
+
+The application still generates private session scripts and a bootstrap
+configuration in the Git directory of the repository being edited. These
+contain session-specific bindings and view state, not installed application
+code.
+
+## Removal
+
+After finishing paused rebases and closing Tig, run from the linked clone:
+
+```sh
 make uninstall
 ```
 
-Uninstall removes only recorded, unchanged project files. It preserves added
-files and refuses modified managed files; move those aside before retrying.
-Remove the alias and source line manually.
+Uninstall removes only the symlink when it points to that clone. It never
+removes the clone's contents, worktrees, recovery data, or parent directories.
+A missing installation is harmless; an existing directory or link to a
+different clone is refused. Remove the alias and source line manually.
 
-Do not uninstall while a rebase is paused: a remaining Git todo may still
-invoke the installed helper. Finish or abort the rebase first.
+Do not remove the link or clone while a rebase is paused: a remaining Git
+todo may still invoke the helper.
 
-Override `PREFIX` and `PYTHON` for a different destination or installer
-interpreter:
+## Migrating a copied installation
+
+Older versions copied code into `~/.config/tig/tig-rebasing`. The new
+installer deliberately refuses to replace that directory, even if it
+contains an installation manifest.
+
+1. Finish paused rebases and close Tig.
+2. Move the old installation directory to an unused backup location,
+   preserving any local changes or added files. Alternatively, use the old
+   version's `make uninstall` before updating; it refuses modified managed
+   files and preserves user-added files.
+3. Ensure `~/.config/tig/tig-rebasing` no longer exists. If the old uninstaller
+   left user-added files there, move them aside too.
+4. Run `make install` from the clone you intend to keep.
+
+The existing alias and source line remain valid. Inspect the backup before
+choosing what to remove; migration never deletes it automatically.
+
+## Installer interpreter
+
+Override `PYTHON` to select the interpreter running the installer:
 
 ```sh
-make install PREFIX="$HOME/.config/tig/tig-rebasing" PYTHON=python3
+make install PYTHON=python3
 ```
 
-Adjust the alias and source line when changing the destination. The installer
-does not modify shell configuration, Tig configuration, or Git configuration.
+Permanent scripts invoke `python3` from `PATH`. Arbitrary `PREFIX` values
+are no longer supported: checked-in bindings use the fixed symlink location.
+The installer does not modify shell configuration, Tig configuration, or
+Git configuration.

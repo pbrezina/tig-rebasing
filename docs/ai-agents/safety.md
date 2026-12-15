@@ -14,6 +14,8 @@
     exec commands use Git's shell conventions; quote their path arguments.
 12. Sanitize terminal-bound paths and error text.
 13. Install and uninstall must preserve unowned or locally modified files.
+    Installation only creates the fixed checkout symlink; removal unlinks
+    that link without traversing or deleting the checkout.
 
 Test against disposable repositories. Add regression coverage for races,
 conflicts, repeated conflicts, separate worktrees, interrupted sessions, and

@@ -1,0 +1,21 @@
+# Source this file from the normal user tigrc.
+color main-other yellow default bold
+set reference-format = other
+bind generic <F5> refresh
+bind main <Esc>f :toggle commit-title-refs
+bind generic <F13> :source "%(repo:git-dir)/tig-rebasing-bootstrap.tigrc"
+bind main F :script "~/.config/tig/tig-rebasing/scripts/fixup-main.tig"
+bind main S :script "~/.config/tig/tig-rebasing/scripts/squash-main.tig"
+bind main M :script "~/.config/tig/tig-rebasing/scripts/move-main.tig"
+bind main + :script "~/.config/tig/tig-rebasing/scripts/signoff-add-main.tig"
+bind main - :script "~/.config/tig/tig-rebasing/scripts/signoff-remove-main.tig"
+bind main R :script "~/.config/tig/tig-rebasing/scripts/reword-main.tig"
+bind main E :script "~/.config/tig/tig-rebasing/scripts/edit-main.tig"
+bind diff F :script "~/.config/tig/tig-rebasing/scripts/fixup-diff.tig"
+bind diff S :script "~/.config/tig/tig-rebasing/scripts/squash-diff.tig"
+bind diff M :script "~/.config/tig/tig-rebasing/scripts/move-diff.tig"
+bind diff + :script "~/.config/tig/tig-rebasing/scripts/signoff-add-diff.tig"
+bind diff - :script "~/.config/tig/tig-rebasing/scripts/signoff-remove-diff.tig"
+bind diff R :script "~/.config/tig/tig-rebasing/scripts/reword-diff.tig"
+bind diff E :script "~/.config/tig/tig-rebasing/scripts/edit-diff.tig"
+bind generic <F1> :script "~/.config/tig/tig-rebasing/scripts/help.tig"
