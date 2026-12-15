@@ -34,5 +34,6 @@ mdBook is optional and not a runtime or CI prerequisite.
 CI builds pinned Tig 2.6.1 and runs tox on Python 3.11 and 3.14. Keep the
 native-binary override passed through tox when editing the workflow.
 
-No license has been selected by the maintainer yet. Do not invent one or publish
-a release until that decision is made.
+The project is licensed under GNU GPL version 3 or later
+(`GPL-3.0-or-later`); see `LICENSE`. Do not publish a release unless requested
+by the maintainer.

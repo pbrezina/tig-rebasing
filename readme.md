@@ -98,4 +98,4 @@ Remove the alias and source line manually.
 
 ## License
 
-Pending maintainer selection. No open-source license is granted yet.
+Licensed under the GNU GPL version 3 or later. See [LICENSE](LICENSE).
