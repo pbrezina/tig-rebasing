@@ -1,101 +1,56 @@
 # tig-rebasing
 
-Fixup, squash, move, reword, and edit commits directly in native Tig.
-Colored source badges, centered progress, and interactive conflict controls.
-No launcher, PTY wrapper, or Python runtime dependencies.
+> [!WARNING]
+> This repository is developed by AI, with a human orchestrating the work.
+> Not every line of code receives thorough human review. Use with caution:
+> this tool rewrites Git history.
 
-## Setup
+**Interactive rebasing in native Tig.** Move, fixup, squash, reword, edit,
+and add/remove sign-offs by selecting commits—without hand-editing a rebase todo.
+
+![Fixup, move, reword, add a sign-off, and resolve move conflicts in Tig](docs/assets/demo.gif)
+
+## Enable
 
 Requires Linux, Python 3.11+, Git 2.38+, and Tig 2.6.1+.
 
-From a clone you intend to keep:
+1. Clone this repository somewhere permanent and run `make install`.
+2. Add to your active Tig configuration (`~/.config/tig/config` if it exists,
+   otherwise `~/.tigrc`):
 
-```sh
-make install
-```
+   ```tigrc
+   source ~/.config/tig/tig-rebasing/tigrc
+   ```
 
-This creates `~/.config/tig/tig-rebasing` as a symlink to the clone. It does
-not copy code or generate permanent configuration. Keep the clone in place;
-local edits and branch switches affect the live installation.
-If that path already contains an older copied installation, see
-[migration instructions](docs/user/installation.md#migrating-a-copied-installation).
+3. Add to your shell configuration:
 
-Add to your shell configuration:
+   ```sh
+   alias tig='TIG_LS_REMOTE="python3 \"$HOME/.config/tig/tig-rebasing/bin/tig-rebasing\" refs" /usr/bin/tig'
+   ```
 
-```sh
-alias tig='TIG_LS_REMOTE="python3 \"$HOME/.config/tig/tig-rebasing/bin/tig-rebasing\" refs" /usr/bin/tig'
-```
+Restart your shell and Tig, then run `tig` in a Git repository.
+Adjust `/usr/bin/tig` if your native Tig binary is elsewhere.
 
-Add to your active Tig configuration, usually `~/.tigrc`:
+## Update
 
-```tigrc
-source ~/.config/tig/tig-rebasing/tigrc
-```
-
-Restart your shell and Tig. Use `tig` or `tig topic`.
-If `~/.config/tig/config` exists, Tig normally reads it instead of `~/.tigrc`.
-Use the native binary's path if it is not `/usr/bin/tig`.
-
-To update, finish paused rebases and close Tig, then run `git pull` in the
-clone. There is no build or reinstall step.
+Finish any paused rebases and close Tig, then run `git pull` in the clone.
+Restart Tig; no reinstall is needed.
 
 ## Shortcuts
 
-```text
-R       Reword commit message
-E       Stop at commit for editing/amending
-F / S   Select fixup / squash source
-          Enter       Apply to target
-M       Select commit to move
-          Enter / B   Place below target
-          U           Place above target
-Esc     Cancel selection
-+ / -   Add / remove Signed-off-by
-F5      Refresh
-F1      Brief help
-```
+| Shortcut | Action |
+|---|---|
+| `F` / `S`, then `Enter` | Select a fixup/squash source, then apply to the highlighted target |
+| `M` | Select a commit to move |
+| ↳ `Enter` / `B` | **MOVE only:** place below the highlighted target |
+| ↳ `U` | **MOVE only:** place above the highlighted target |
+| `R` | Reword the selected commit |
+| `E` | Stop at the selected commit for editing/amending |
+| `+` / `-` | Add/remove Signed-off-by |
+| `Esc` | Cancel selection |
+| `F5` / `F1` | Refresh / help |
 
-Move placement follows the displayed order. Badges are display-only and isolated
-per Tig process. Editors remain unobstructed.
-
-Rebases run in the branch's actual worktree. An unchecked-out branch gets a
-retained linked worktree; the original checkout never switches branches.
-The target checkout must be clean. Merge history is refused, not flattened.
-No pushing or automatic updates to other branches.
-
-Conflicts and edit stops offer **Continue**, **Add-all + continue**, confirmed
-**Abort**, and a **resolution shell**, with checkout details highlighted.
-Add-all stages all changes; resolve contents first.
-Closing Tig preserves paused rebases and resolution edits.
-
-## Documentation
-
-- [Installation and removal](docs/user/installation.md)
-- [Shortcuts](docs/user/shortcuts.md)
-- [Worktrees and safety](docs/user/worktrees.md)
-- [Conflicts and recovery](docs/user/recovery.md)
-- [Developer and AI-agent guide](docs/ai-agents/development.md)
-
-## Development
-
-```sh
-python3 -m pip install tox
-tox                          # tests, Ruff lint/format, ty
-```
-
-Tests also need Vim. CI runs tox for pull requests and pushes.
-Each CLI command has its own Python module.
-
-## Uninstall
-
-```sh
-make uninstall
-```
-
-Run this from the linked clone after finishing paused rebases and closing Tig.
-Uninstall removes only the symlink, not the clone, worktrees, or recovery data.
-Remove the alias and source line manually.
-
-## License
+[Setup, updates & removal](docs/user/installation.md) ·
+[Usage](docs/user/shortcuts.md) · [Safety & recovery](docs/user/recovery.md)
 
 Licensed under the GNU GPL version 3 or later. See [LICENSE](LICENSE).

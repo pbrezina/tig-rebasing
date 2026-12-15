@@ -21,6 +21,8 @@ F1      Brief help
 For F/S/M, select source A, press the shortcut, then select target B.
 Fixup keeps B's message. Squash opens the combined message in Git's editor.
 Move follows the displayed order, including `--reverse`.
+`B` and `U` work only while a MOVE selection is active; they are disabled
+for fixup/squash selections and when nothing is selected.
 
 Yellow `[FIXUP]`, `[SQUASH]`, and `[MOVE]` badges identify the source, not the
 cursor. The cursor color takes precedence on that row. No refs, tags, or notes

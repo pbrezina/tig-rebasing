@@ -1,6 +1,6 @@
 # Development
 
-Run all checks through tox:
+Install tox with `python3 -m pip install tox`, then run all checks through it:
 
 ```sh
 tox
@@ -30,6 +30,39 @@ mdbook build docs
 ```
 
 mdBook is optional and not a runtime or CI prerequisite.
+
+## README demo
+
+The README GIF records native Tig and Vim performing real fixup, move,
+reword, sign-off, and move-conflict resolution operations. It shows the
+resolution shell, editing, explicit staging, and continuing after each
+conflict. It does not simulate the interface. The recording script
+creates a disposable Git repository, home directory, runtime state, and
+configuration link; it never uses the developer's installed configuration.
+It checks the resulting history, sign-off trailer, resolved file contents,
+and working tree before rendering.
+
+Install [agg 1.9.0](https://github.com/asciinema/agg/releases/tag/v1.9.0)
+and a monospace font, then regenerate both the terminal recording and GIF:
+
+```sh
+tox -e demo -- --agg /path/to/agg
+```
+
+The optional `demo` environment installs pexpect only. Git, native Tig 2.6.1+,
+Vim, and agg must be available; none of this adds application dependencies.
+`--tig /path/to/tig` selects a native binary and `--output /path/to/demo.gif`
+selects another output. The adjacent `.cast` file is asciicast v2 output,
+with markers for each action. Caption text uses Tig's normal `:echo` command.
+Rendering can be repeated without recording, for example:
+
+```sh
+agg --theme github-dark --font-size 16 --line-height 1.2 \
+    --fps-cap 12 --last-frame-duration 2 \
+    docs/assets/demo.cast docs/assets/demo.gif
+```
+
+## CI and licensing
 
 CI builds pinned Tig 2.6.1 and runs tox on Python 3.11 and 3.14. Keep the
 native-binary override passed through tox when editing the workflow.
