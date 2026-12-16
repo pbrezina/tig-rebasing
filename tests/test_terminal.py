@@ -1,4 +1,5 @@
 import os
+import select
 import termios
 import tty
 from contextlib import nullcontext
@@ -11,7 +12,8 @@ from tig_rebasing.terminal import inline_terminal
 
 @pytest.mark.parametrize("raw", [False, True])
 @pytest.mark.parametrize("error", [None, EOFError, KeyboardInterrupt, OSError])
-def test_inline_terminal_preserves_screen_and_restores_input(raw: bool, error) -> None:
+@pytest.mark.parametrize("read_size", [1, 1024])
+def test_inline_terminal_preserves_screen_and_restores_input(raw: bool, error, read_size: int) -> None:
     master, slave = os.openpty()
 
     try:
@@ -34,7 +36,15 @@ def test_inline_terminal_preserves_screen_and_restores_input(raw: bool, error) -
                 raise error()
 
         assert termios.tcgetattr(slave) == original
-        assert os.read(master, 1024) == b"\x1b7\x1b(Bprompt\x1b[0m\x1b8"
+        expected = b"\x1b7\x1b(Bprompt\x1b[0m\x1b8"
+        actual = b""
+
+        # PTY reads may split the output even after every write has returned.
+        while len(actual) < len(expected):
+            assert select.select([master], [], [], 1)[0], f"Incomplete terminal output: {actual!r}"
+            actual += os.read(master, read_size)
+
+        assert actual == expected
     finally:
         os.close(master)
         os.close(slave)

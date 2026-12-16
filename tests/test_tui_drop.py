@@ -47,6 +47,8 @@ def test_drop_preserves_layout_and_supports_subsequent_actions(repo: Path, tmp_p
         assert commit_id("topic") == tip
         assert not (repo / ".git/rebase-merge").exists()
         tig.child.send("y")
+        # The progress screen uses cooked input until Tig regains the terminal.
+        tig.child.expect(r"\[(?:main|diff)\]")
         after = tig.snapshot()
         assert re.search(r"View:.*", before)[0] == re.search(r"View:.*", after)[0]
         assert re.search(r"Dimensions:.*", before)[0] == re.search(r"Dimensions:.*", after)[0]
