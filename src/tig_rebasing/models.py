@@ -7,7 +7,7 @@ from typing import Literal, NotRequired, TypedDict, cast
 
 from tig_rebasing.errors import HistoryError
 
-Mode = Literal["fixup", "squash", "move", "reword", "edit", "add", "remove"]
+Mode = Literal["fixup", "squash", "move", "drop", "reword", "edit", "add", "remove"]
 Direction = Literal["below", "above"]
 MODES = {"fixup": "FIXUP", "squash": "SQUASH", "move": "MOVE"}
 

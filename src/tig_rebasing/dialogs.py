@@ -1,4 +1,4 @@
-"""Modal screens with the original help and paused-rebase visual layout."""
+"""Temporary prompts and the original help and paused-rebase visual layout."""
 
 import contextlib
 import os
@@ -9,11 +9,12 @@ from collections.abc import Generator
 from typing import BinaryIO
 
 from tig_rebasing.rebase import PauseInfo
-from tig_rebasing.terminal import capability, cooked_terminal, safe
+from tig_rebasing.terminal import capability, cooked_terminal, fit, inline_terminal, safe
 
 SHORTCUTS = [
     "R       Reword commit message",
     "E       Stop at commit for editing/amending",
+    "D       Drop commit (confirms in place)",
     "F / S   Select fixup / squash source",
     "          Enter       Apply to target",
     "M       Select commit to move",
@@ -21,6 +22,7 @@ SHORTCUTS = [
     "          U           Place above target",
     "Esc     Cancel selection",
     "+ / -   Add / remove Signed-off-by",
+    "Alt+d   Toggle date display",
     "F5      Refresh",
 ]
 PAUSE_SHORTCUTS = [
@@ -58,6 +60,31 @@ def read_key(terminal: BinaryIO) -> str:
         sequence += os.read(terminal.fileno(), 1)
 
     return "escape"
+
+
+def confirm_inline(question: str) -> bool:
+    """Ask on the bottom line while native Tig waits, leaving its views visible."""
+    # Native Tig prompts consume the active script's keys, not the user's answer.
+    with inline_terminal() as terminal:
+        previous = None
+
+        try:
+            while True:
+                size = os.get_terminal_size(terminal.fileno())
+
+                if size != previous:
+                    width = max(0, size.columns - 1)
+                    suffix = fit("[y/N]", width)
+                    text = fit(safe(question), width - len(suffix) - 1)
+                    line = f"{text} {suffix}" if text else suffix
+                    terminal.write(f"\x1b[{max(1, size.lines)};1H\x1b[0m\x1b[2K{line}".encode())
+                    previous = size
+
+                if select.select([terminal], [], [], 0.1)[0]:
+                    return read_key(terminal) == "y"
+        finally:
+            if previous is not None:
+                terminal.write(b"\x1b[0m\x1b[2K")
 
 
 @contextlib.contextmanager

@@ -3,6 +3,7 @@
 import contextlib
 import curses
 import termios
+import tty
 import unicodedata
 from collections.abc import Generator
 from typing import BinaryIO
@@ -49,6 +50,23 @@ def sane(terminal: BinaryIO) -> None:
     attrs[6][termios.VMIN] = 1
     attrs[6][termios.VTIME] = 0
     termios.tcsetattr(terminal, termios.TCSADRAIN, attrs)
+
+
+@contextlib.contextmanager
+def inline_terminal() -> Generator[BinaryIO, None, None]:
+    """Borrow input and cursor state without switching or clearing Tig's screen."""
+    with open("/dev/tty", "r+b", buffering=0) as terminal:
+        original = termios.tcgetattr(terminal)
+        terminal.write(b"\x1b7\x1b(B")
+
+        try:
+            tty.setcbreak(terminal.fileno(), termios.TCSANOW)
+            yield terminal
+        finally:
+            try:
+                terminal.write(b"\x1b[0m\x1b8")
+            finally:
+                termios.tcsetattr(terminal, termios.TCSADRAIN, original)
 
 
 @contextlib.contextmanager

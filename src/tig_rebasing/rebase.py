@@ -187,7 +187,7 @@ def rewrite(
         save_record()
         revision = f"{plan.base}..{new_tip}" if plan.base else new_tip
         rewritten = output("rev-list", "--reverse", revision, cwd=owner).splitlines()
-        selected = rewritten[plan.target_index] if len(rewritten) == plan.count else new_tip
+        selected = rewritten[plan.target_index] if rewritten and len(rewritten) == plan.count else new_tip
         return new_tip, selected
     finally:
         # Never remove a checkout, its index, resolution edits, or native state.

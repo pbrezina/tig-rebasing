@@ -14,6 +14,7 @@ SINGLE_COMMANDS = (
     ("-", "signoff-remove"),
     ("R", "reword"),
     ("E", "edit"),
+    ("D", "drop"),
 )
 
 

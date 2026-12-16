@@ -25,7 +25,16 @@ def test_permanent_config_never_sources_the_user_config_back() -> None:
             assert f'bind {view} {key} :script "~/.config/tig/tig-rebasing/scripts/{action}-{view}.tig"' in config
             assert (ROOT / f"scripts/{action}-{view}.tig").is_file()
 
-    assert len(list((ROOT / "scripts").glob("*.tig"))) == 15
+    assert len(list((ROOT / "scripts").glob("*.tig"))) == 17
+
+
+def test_date_toggle_is_relocated_only_in_main_and_diff() -> None:
+    config = (ROOT / "tigrc").read_text()
+
+    for view in ("main", "diff"):
+        assert f"bind {view} <Esc>d :toggle date" in config
+
+    assert "bind generic D " not in config
 
 
 @pytest.mark.parametrize("view", ["main", "diff"])
