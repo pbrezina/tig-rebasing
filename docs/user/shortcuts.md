@@ -7,6 +7,7 @@ Layout and focus return after an operation.
 ```text
 R       Reword commit message
 E       Stop at commit for editing/amending
+D       Drop commit (confirms in place)
 F / S   Select fixup / squash source
           Enter       Apply to target
 M       Select commit to move
@@ -14,6 +15,7 @@ M       Select commit to move
           U           Place above target
 Esc     Cancel selection
 + / -   Add / remove Signed-off-by
+Alt+d   Toggle date display
 F5      Refresh
 F1      Brief help
 ```
@@ -30,14 +32,22 @@ are created for badges. Each Tig process has its own selection.
 
 Press the same operation on the same source to cancel. Selecting another
 operation replaces the selection. Enter works normally when nothing is selected.
-Cancel before using R/E/+/- or Escape-prefixed bindings.
+Cancel before using R/E/D/+/- or Escape-prefixed bindings.
+
+`D` asks for confirmation on the bottom line while keeping Tig's views visible.
+Press `y` to remove the commit's changes and replay its descendants; no Enter
+is needed. Enter, `n`, or Esc cancels. The next surviving descendant is
+highlighted afterward, or the parent when dropping the tip.
+Dropping a root commit is supported when descendants remain; dropping the
+branch's only commit is refused. Conflicts use the usual recovery controls.
 
 Squash requires an explicit save of a nonempty message. Vim `:q!`, `:cq`,
 or saving only whitespace cancels. `:wq` accepts an unchanged combined message.
 An unchanged reword message does not rewrite history.
 
 J/K or Up/Down changes commits in diff; j/k scrolls the patch. Lowercase s
-still opens status. Alt+f toggles main-view reference display.
+still opens status. Alt+f toggles main-view reference display. Alt+d replaces
+Tig's original D date toggle in main and diff views; D is unchanged elsewhere.
 Shift+Enter and Ctrl+Enter have no special handling.
 
 F7–F19 are reserved for internal Tig script actions. Keep custom bindings

@@ -61,3 +61,5 @@ shared bindings. Do not continue a partially completed configuration handoff.
 
 Progress rendering uses the original screen geometry and ANSI styling.
 Keep the byte-level progress test and visual regressions when changing it.
+Drop confirmation temporarily borrows only the bottom line and terminal input;
+it must not switch screens, clear the views, or leave input attributes changed.
