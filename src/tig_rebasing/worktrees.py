@@ -44,12 +44,27 @@ def check_worktree(path: Path) -> None:
 def branch_worktree(ref: str) -> Path | None:
     owner = None
 
-    for field in output("worktree", "list", "--porcelain", "-z").split("\0"):
-        if not field.startswith("worktree "):
+    for record in output("worktree", "list", "--porcelain", "-z").split("\0\0"):
+        fields = record.split("\0")
+
+        if not fields[0].startswith("worktree "):
             continue
 
-        path = Path(field.removeprefix("worktree "))
-        symbolic = git("symbolic-ref", "-q", "HEAD", cwd=path, check=False)
+        path = Path(fields[0].removeprefix("worktree "))
+
+        try:
+            symbolic = git("symbolic-ref", "-q", "HEAD", cwd=path, check=False)
+        except FileNotFoundError as error:
+            if error.filename != path:
+                raise
+
+            if f"branch {ref}" in fields:
+                raise HistoryError(
+                    f"The branch's registered worktree is missing: {path}. "
+                    "Restore it or repair its Git worktree registration before retrying."
+                ) from error
+
+            continue
 
         if symbolic.stdout.rstrip("\n") == ref:
             check_worktree(path)
