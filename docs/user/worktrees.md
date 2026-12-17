@@ -18,9 +18,11 @@ ${XDG_DATA_HOME:-~/.local/share}/tig/worktrees/<repository-id>/<branch-id>/
 Set `TIG_REBASING_WORKTREE_ROOT` to choose another root. Existing destinations
 are never overwritten. Use `git worktree list` to find retained checkouts.
 
-The actual rewrite checkout must be clean, including untracked files and
-submodule changes, and free of another Git operation. Dirty work on an unrelated
-checkout is left alone.
+The actual rewrite checkout's index and tracked files must be clean, including
+submodule changes, and free of another Git operation. Untracked files are allowed
+for all rewrite commands; Git refuses to overwrite them if a checkout or replay
+would collide. Move colliding files aside before retrying or continuing.
+Dirty work on an unrelated checkout is left alone.
 
 Only a single local branch is supported. Detached commits, tags, and merge
 commits in the affected range are refused. Other branches, remotes, and notes

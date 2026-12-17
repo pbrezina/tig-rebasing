@@ -37,8 +37,8 @@ def check_worktree(path: Path) -> None:
         if git_path(path, name).exists():
             raise HistoryError("Finish or abort the worktree's existing Git operation first.")
 
-    if output("status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none", cwd=path):
-        raise HistoryError("The branch's worktree must be clean (including untracked files).")
+    if output("status", "--porcelain", "--untracked-files=no", "--ignore-submodules=none", cwd=path):
+        raise HistoryError("The branch's index and tracked files must be clean.")
 
 
 def branch_worktree(ref: str) -> Path | None:

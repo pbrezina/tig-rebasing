@@ -105,16 +105,19 @@ def test_only_commit_is_refused(repo: Path, tmp_path: Path, confirmation: Mock) 
     assert output("status", "--porcelain") == ""
 
 
-@pytest.mark.parametrize("filename", ["D", "untracked"])
-def test_dirty_checkout_is_refused(repo: Path, tmp_path: Path, confirmation: Mock, filename: str) -> None:
+@pytest.mark.parametrize("staged", [False, True])
+def test_dirty_checkout_is_refused(repo: Path, tmp_path: Path, confirmation: Mock, staged: bool) -> None:
     tip = commit_id("topic")
-    (repo / filename).write_text("human work\n")
+    (repo / "D").write_text("human work\n")
+
+    if staged:
+        output("add", "D")
 
     with pytest.raises(HistoryError, match="must be clean"):
         drop(tmp_path, commit_id("topic~1"), "topic")
 
     confirmation.assert_not_called()
-    assert (repo / filename).read_text() == "human work\n"
+    assert (repo / "D").read_text() == "human work\n"
     assert commit_id("topic") == tip
 
 

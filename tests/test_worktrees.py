@@ -78,11 +78,24 @@ def test_new_checkout_preserves_unrelated_dirty_tree(repo: Path) -> None:
     assert (repo / "D").read_text() == "user edits\n"
 
 
-@pytest.mark.parametrize("name", ["D", "untracked"])
-def test_dirty_checkout_is_refused(repo: Path, name: str) -> None:
-    (repo / name).write_text("keep this")
+@pytest.mark.parametrize("staged", [False, True])
+def test_dirty_checkout_is_refused(repo: Path, staged: bool) -> None:
+    (repo / "D").write_text("keep this")
+
+    if staged:
+        output("add", "D")
 
     with pytest.raises(HistoryError, match="must be clean"):
         check_worktree(repo)
 
-    assert (repo / name).read_text() == "keep this"
+    assert (repo / "D").read_text() == "keep this"
+
+
+def test_untracked_files_are_allowed(repo: Path) -> None:
+    untracked = repo / "untracked directory" / "file\nwith newline"
+    untracked.parent.mkdir()
+    untracked.write_text("keep this")
+
+    check_worktree(repo)
+
+    assert untracked.read_text() == "keep this"

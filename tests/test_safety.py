@@ -22,16 +22,19 @@ def test_failed_bootstrap_never_continues_with_stale_bindings(repo: Path) -> Non
     kill.assert_called_once_with(12345, signal.SIGTERM)
 
 
-@pytest.mark.parametrize("name", ["B", "untracked"])
-def test_refusal_preserves_dirty_files(repo: Path, tmp_path: Path, name: str) -> None:
+@pytest.mark.parametrize("staged", [False, True])
+def test_refusal_preserves_dirty_files(repo: Path, tmp_path: Path, staged: bool) -> None:
     select(tmp_path, "fixup", commit_id("topic~1"), "topic")
     tip = commit_id("topic")
-    (repo / name).write_text("human work\n")
+    (repo / "B").write_text("human work\n")
+
+    if staged:
+        output("add", "B")
 
     with pytest.raises(HistoryError, match="must be clean"):
         apply(tmp_path, commit_id("topic~3"), "topic")
 
-    assert (repo / name).read_text() == "human work\n"
+    assert (repo / "B").read_text() == "human work\n"
     assert commit_id("topic") == tip
 
 
